@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>Guess [v] | Christmas For You</title><link rel="stylesheet" href="/christmas.css"><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script></head>
+<body>
+<div id="scene" aria-label="可旋转的圣诞粒子场景"></div>
+<header class="topbar"><a class="brand" href="/">✦ <span>Merry X'Mas<small>A LITTLE CHRISTMAS MAGIC</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
+<section class="intro"><div class="edition">CHRISTMAS, IN YOUR HANDS</div><h1>把回忆，<br>藏进一树星光。</h1><p>张开手，让星光散落。<br>轻轻一捏，把珍藏的瞬间带到眼前。</p><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div id="photo-status" class="subtle" role="status">点击下方缩略图，先看一张示例照片</div></section>
+<div class="scene-caption"><span id="shape-label">THE CHRISTMAS TREE</span><strong id="shape-description">让美好，慢慢聚拢</strong></div>
+<section class="control-panel" aria-label="手势和摄像头设置">
+ <div class="panel-actions">
+  <button id="start">开启手势</button><button id="stop" disabled>关闭摄像头</button>
+  <button id="guide-toggle" aria-expanded="false" aria-controls="gesture-guide">手势指南</button>
+  <button id="settings-toggle" aria-expanded="false" aria-controls="settings-drawer">设置</button>
+ </div>
+ <p id="connection" role="status"></p>
+ <section id="gesture-guide" aria-labelledby="guide-toggle" hidden tabindex="0">
+  <dl>
+   <dt>仅右手入画，五指张开移动星云</dt><dd>张开五指让星光散开。保持张掌，手向哪边滑，整片星云就向哪边移动。停手后星云留在原处，星尘继续漂流。要选爱心，把拇指收进掌心，保持四指伸直片刻。</dd>
+   <dt>双掌拉开，展开星云</dt><dd>两掌朝前，先自然停住，再慢慢往两侧拉开。星光从起手位置逐渐散开，拉得越快，旋转越明显。停在边缘时星尘继续缓缓流动。</dd>
+   <dt>双手合十，收回圣诞树</dt><dd>两手掌心相对，指尖朝上，双掌合在一起稍停。星尘会盘旋聚回圣诞树。</dd>
+   <dt>左手捏住，按顺序展示照片</dt><dd>第一次捏住展示第 1 张，松开后照片归位。再捏一次，按左侧缩略图顺序展示下一张。持续捏住可停留观看，最后一张之后从第 1 张重新开始。</dd>
+   <dt>仅右手入画，伸指选画面</dt><dd>① 食指 → 圣诞树<br>② 食指、中指 → 星光云<br>③ 再加无名指 → 圣诞花环<br>④ 再加小指，拇指收在掌内 → 爱心</dd>
+   <dt>握拳，恢复圣诞树</dt><dd>收起展开的照片，星尘盘旋聚回圣诞树。</dd>
+  </dl>
+ </section>
+ <div id="settings-drawer" hidden>
+<div class="camera-controls">
+ <label><input id="show-camera" type="checkbox" checked> 显示摄像头小窗</label>
+ <label for="camera-scale">小窗大小</label>
+ <input id="camera-scale" type="range" min="120" max="360" step="10" value="200">
+</div>
+<details id="photo-order-settings"><summary>照片顺序</summary>
+ <p class="subtle">为照片选择新位置。调整后，下次捏合从第 1 张开始。</p>
+ <ol id="photo-order-list" aria-label="照片播放顺序"></ol>
+</details>
+<details class="lighting-settings"><summary>光效设置</summary>
+<form id="lighting-controls" class="lighting-form" aria-label="光效设置">
+ <div><label for="fx-photo-count">照片球数量 <output for="fx-photo-count">8 颗</output></label><input id="fx-photo-count" name="photoCount" type="range" min="1" max="21" step="1" value="8"></div>
+ <div><label for="fx-decoration-count">挂饰数量 <output for="fx-decoration-count">21 件</output></label><input id="fx-decoration-count" name="decorationCount" type="range" min="1" max="21" step="1" value="21"></div>
+ <label for="fx-greenery">树身绿色<select id="fx-greenery" name="greenery"><option value="accent">少量点缀</option><option value="balanced" selected>自然绿</option><option value="lush">浓绿</option></select></label>
+ <div><label for="fx-tree">树身亮度 <output for="fx-tree">100%</output></label><input id="fx-tree" name="treeBrightness" type="range" min="50" max="150" value="100"></div>
+ <div><label for="fx-cloud">星云亮度 <output for="fx-cloud">100%</output></label><input id="fx-cloud" name="cloudBrightness" type="range" min="50" max="170" value="100"></div>
+ <div><label for="fx-glow">柔光光晕 <output for="fx-glow">100%</output></label><input id="fx-glow" name="glow" type="range" min="0" max="150" value="100"></div>
+ <div><label for="fx-twinkle">星芒闪烁 <output for="fx-twinkle">100%</output></label><input id="fx-twinkle" name="twinkle" type="range" min="0" max="130" value="100"></div>
+ <fieldset class="lighting-toggles"><legend>场景细节</legend>
+  <label><input name="reflection" type="checkbox" checked>树下倒影</label>
+  <label><input name="foreground" type="checkbox" checked>前景星尘</label>
+  <label><input name="crystals" type="checkbox" checked>枝头水晶</label>
+  <label><input name="decorations" type="checkbox" checked>节日挂饰</label>
+  <label><input name="photoLight" type="checkbox" checked>照片枝光</label>
+  <label><input name="bellSound" type="checkbox">轻铃音</label>
+ </fieldset>
+ <button type="reset" class="quiet">恢复默认</button>
+</form></details>
+<details class="input-help"><summary>鼠标与键盘</summary><p>拖动旋转，滚轮缩放。点击照片球或缩略图查看，方向键翻页，Esc 关闭。底部可切换形态、暂停自转和调整画质。</p></details>
+<div class="camera-row"><select id="camera" aria-label="视频输入"><option value="">自动选择摄像头</option></select></div><div id="status" role="status">点击「开启手势」允许电脑摄像头即可隔空互动，也可以直接用鼠标探索。</div><details><summary>手势识别设置 <span id="gesture">等待手势</span></summary><div class="diagnostics"><span id="device">未连接</span><span id="fps">— 次 / 秒</span></div><div class="checks"><label><input id="swap-hands" type="checkbox" checked>交换左右手标签</label><label><input id="skeleton" type="checkbox" checked>显示手部骨架</label></div><label class="threshold-label" for="threshold">捏合灵敏度 <output id="threshold-value">0.28</output></label><input id="threshold" type="range" min="0.15" max="0.5" step="0.01" value="0.28"><span class="subtle">指尖距离 / 掌宽：<span id="ratio">—</span></span><div hidden id="meter"></div><p id="hint" class="subtle">双手均可入画</p></details></div></section>
+<aside id="camera-inset" hidden aria-label="摄像头预览">
+ <video id="video" muted playsinline></video>
+ <canvas id="overlay" aria-hidden="true"></canvas>
+ <button id="hide-camera" type="button" title="隐藏小窗，手势继续运行">隐藏小窗</button>
+</aside>
+<nav class="shape-dock" aria-label="粒子形态"><button data-shape="tree" class="selected"><span>♧</span>圣诞树</button><button data-shape="cloud"><span>✧</span>星光云</button><button data-shape="ring"><span>❋</span>圣诞花环</button><button data-shape="heart"><span>♡</span>爱心</button></nav>
+<footer><span><span class="footer-tagline"></span><small id="creator-credit"></small></span><span>拖动旋转 · 滚轮缩放 · <span id="photo-pick-hint">点击照片球</span></span><label class="upload-button quiet" for="photos" tabindex="0">＋ 放入我的照片</label><button class="quiet" id="motion">暂停自转</button><button class="quiet" id="bgm-toggle" aria-label="背景音乐开关">🔇 音乐</button><select id="quality" aria-label="画质"><option value="high">精细画质</option><option value="low">流畅画质</option></select></footer>
+<audio id="bgm" src="/audio/xmas.mp3" loop preload="none"></audio>
+<div id="loading" role="status">正在点亮圣诞树…</div>
+<dialog id="photo-dialog" aria-label="照片查看" aria-describedby="photo-title"><div class="photo-frame"><img id="large-photo" alt="选中的圣诞回忆"><span class="photo-glass" aria-hidden="true"></span><canvas id="christmas-frame-canvas" class="christmas-frame-canvas" aria-hidden="true"></canvas><button id="close-photo" aria-label="关闭照片" title="关闭照片">×</button></div><div class="photo-caption"><span id="photo-title"></span></div><div class="photo-nav"><button id="previous-photo" aria-label="上一张">上一张</button><span id="photo-index"></span><button id="next-photo" aria-label="下一张">下一张</button></div></dialog>
+<script type="module" src="/app.bundle.js"></script>
+<script>
+(function () {
+  var swapBox = document.getElementById('swap-hands');
+  var video = document.getElementById('video');
+  var lastFacing = null;
+  function getFacing() {
+    try {
+      var stream = video && video.srcObject;
+      if (!stream || !stream.getTracks || !stream.getTracks().length) return null;
+      var tracks = stream.getTracks().filter(function (t) { return t.kind === 'video'; });
+      var track = tracks[0] || stream.getTracks()[0];
+      if (!track) return null;
+      var settings = track.getSettings ? track.getSettings() : {};
+      return settings.facingMode || '';
+    } catch (e) { return null; }
+  }
+  function apply() {
+    var facing = getFacing();
+    if (facing === null) return;
+    if (facing === lastFacing) return;
+    lastFacing = facing;
+    if (!swapBox) return;
+    // facingMode=user 为前置（面向用户），需要交换左右手；environment/空 为后置或普通摄像头，不交换
+    var shouldSwap = (facing === 'user');
+    if (swapBox.checked !== shouldSwap) {
+      swapBox.checked = shouldSwap;
+      swapBox.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  setInterval(apply, 400);
+  document.addEventListener('DOMContentLoaded', apply);
+})();
+</script>
+<script>
+(function () {
+  var audio = document.getElementById('bgm');
+  var btn = document.getElementById('bgm-toggle');
+  if (!audio || !btn) return;
+  audio.volume = 0.5;
+  function render() { btn.textContent = audio.paused ? '🔇 音乐' : '🔊 音乐'; }
+  function tryPlay() {
+    if (audio.paused) {
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { render(); });
+      render();
+    }
+  }
+  btn.addEventListener('click', function () {
+    if (audio.paused) { tryPlay(); }
+    else { audio.pause(); render(); }
+  });
+  // 点「全屏欣赏」是一次用户手势，可在进入全屏时顺带启动背景音乐；纯打开页面、无人操作时浏览器禁止自动出声
+  var fs = document.getElementById('fullscreen');
+  if (fs) { fs.addEventListener('click', function () { setTimeout(tryPlay, 60); }, true); }
+  document.addEventListener('fullscreenchange', function () {
+    if (document.fullscreenElement) tryPlay();
+  });
+  audio.addEventListener('play', render);
+  audio.addEventListener('pause', render);
+  render();
+})();
+</script>
+</body></html>

@@ -1,0 +1,19 @@
+# 依赖与构建产物由本地内置，无需安装
+node_modules/
+package-lock.json
+
+# 背景音乐（版权原因不入库，见 audio/README.md）
+audio/*.mp3
+audio/*.m4a
+audio/*.wav
+
+# 用户自己上传的照片与生成物
+photos-src/
+*.zip
+*.bak
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
